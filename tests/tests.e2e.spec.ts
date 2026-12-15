@@ -1,20 +1,14 @@
 import { faker } from '@faker-js/faker'
-import { afterAll, beforeAll, describe, expect, test } from '@jest/globals'
-import { TestingOpenSearchFactory } from './tests.factory'
-import { TTestingDocument } from './tests.types'
+import { describe, expect } from 'vitest'
+import { test, TTestingDocument } from './testing'
 
 describe('OpenSearch > E2E', () => {
-  const tModule = new TestingOpenSearchFactory()
-
-  beforeAll(tModule.init.bind(tModule))
-  afterAll(tModule.close.bind(tModule))
-
-  test('Check connection', async() => {
-    const isHealth = await tModule.service.ping()
+  test('Check connection', async({ opensearch }) => {
+    const isHealth = await opensearch.service.ping()
     expect(isHealth).toBe(true)
   })
 
-  test('Check write/read operations', async() => {
+  test('Check write/read operations', async({ opensearch }) => {
     const listCount = faker.number.int({ min: 2, max: 4 })
     const total = faker.number.int({ min: 10, max: 20 })
 
@@ -28,10 +22,10 @@ describe('OpenSearch > E2E', () => {
     }))
     const random = faker.helpers.arrayElement(data)
 
-    const bulk = await tModule.service.write(data)
+    const bulk = await opensearch.service.write(data)
     expect(bulk.items.length).toBe(data.length)
 
-    const reply = await tModule.service.read(random.id)
+    const reply = await opensearch.service.read(random.id)
     expect(reply?.orders).toBe(random.orders)
     expect(reply?.is_new).toBe(random.is_new)
     expect(reply?.updated_at).toBe(random.updated_at)
