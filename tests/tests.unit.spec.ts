@@ -1,21 +1,30 @@
 import { Faker, faker } from '@faker-js/faker'
-import { describe, expect, jest, test } from '@jest/globals'
 import { Injectable, Module, ValueProvider } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
-import { ClientOptions } from '@opensearch-project/opensearch'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { OpenSearchProviders, OpenSearchTokens } from '../source'
 import { OpenSearchOptionsFactory } from '../source/opensearch.interfaces'
 import { OpenSearchModule } from '../source/opensearch.module'
-
-jest.mock('@opensearch-project/opensearch', () => ({
-  Client: jest.fn().mockReturnValue({
-    close: jest.fn(),
-    connectionPool: {
-      size: 1,
-    },
-  }),
-}))
+import type { Client, ClientOptions } from '@opensearch-project/opensearch'
 
 describe('OpenSearch > Unit', () => {
+  // Клиент подменяется шпионом, а не vi.mock('@opensearch-project/opensearch'): при isolate: false мок модуля протёк бы в другие файлы
+  beforeEach(() => {
+    vi.spyOn(OpenSearchProviders, 'getClient').mockReturnValue({
+      provide: OpenSearchTokens.CLIENT,
+      useFactory: () => ({
+        close: vi.fn(),
+        connectionPool: {
+          size: 1,
+        },
+      }) as unknown as Client,
+    })
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   test('forRoot()', async() => {
     const tBuilder = Test.createTestingModule({
       imports: [

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common'
-import { API, Client } from '@opensearch-project/opensearch'
-import { InjectOpenSearch } from '../source/opensearch.decorators'
+import { InjectOpenSearch } from '../../source/opensearch.decorators'
 import { TTestingDocument } from './tests.types'
+import type { API, Client } from '@opensearch-project/opensearch'
 
 @Injectable()
 export class TestingOpenSearchService {
