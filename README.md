@@ -106,7 +106,7 @@ export class AppModule {}
 
 ### Graceful shutdown
 
-By default, this module doesn't manage client connection on application shutdown. You can read more about lifecycle hooks on the NestJS [documentation page](https://docs.nestjs.com/fundamentals/lifecycle-events#application-shutdown).
+The module closes the client on shutdown, after the HTTP server has stopped, so you don't need to close it yourself. Enable shutdown hooks to run this on process signals such as `SIGTERM`. You can read more about lifecycle hooks on the NestJS [documentation page](https://docs.nestjs.com/fundamentals/lifecycle-events#application-shutdown).
 
 ```typescript
 // main.ts
