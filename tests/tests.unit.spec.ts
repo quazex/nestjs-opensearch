@@ -1,7 +1,7 @@
 import { Faker, faker } from '@faker-js/faker'
 import { Injectable, Module, ValueProvider } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi, type Mock } from 'vitest'
 import { OpenSearchProviders, OpenSearchTokens } from '../source'
 import { OpenSearchOptionsFactory } from '../source/opensearch.interfaces'
 import { OpenSearchModule } from '../source/opensearch.module'
@@ -103,5 +103,25 @@ describe('OpenSearch > Unit', () => {
     expect(oModule).toBeInstanceOf(OpenSearchModule)
 
     await tFixture.close()
+  })
+
+  test('Closes client after HTTP server on shutdown', async() => {
+    const tBuilder = Test.createTestingModule({
+      imports: [
+        OpenSearchModule.forRoot({
+          node: faker.internet.url(),
+        }),
+      ],
+    })
+    const tFixture = await tBuilder.compile()
+
+    // В dispose() Nest останавливает HTTP сервер и микросервисы
+    const dispose = vi.spyOn(tFixture as unknown as { dispose: () => Promise<void> }, 'dispose')
+    const client = tFixture.get<{ close: Mock }>(OpenSearchTokens.CLIENT)
+
+    await tFixture.close()
+
+    expect(client.close).toHaveBeenCalledOnce()
+    expect(client.close).toHaveBeenCalledAfter(dispose)
   })
 })

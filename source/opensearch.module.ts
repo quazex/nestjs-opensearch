@@ -1,15 +1,13 @@
-import { DynamicModule, Global, Module, OnModuleDestroy } from '@nestjs/common'
+import { DynamicModule, OnApplicationShutdown } from '@nestjs/common'
 import { Client, ClientOptions } from '@opensearch-project/opensearch'
 import { InjectOpenSearch } from './opensearch.decorators'
 import { OpenSearchAsyncOptions } from './opensearch.interfaces'
 import { OpenSearchProviders } from './opensearch.providers'
 
-@Global()
-@Module({})
-export class OpenSearchModule implements OnModuleDestroy {
+export class OpenSearchModule implements OnApplicationShutdown {
   constructor(@InjectOpenSearch() private readonly client: Client) {}
 
-  public async onModuleDestroy(): Promise<void> {
+  public async onApplicationShutdown(): Promise<void> {
     if (this.client.connectionPool.size > 0) {
       await this.client.close()
     }
@@ -21,6 +19,7 @@ export class OpenSearchModule implements OnModuleDestroy {
 
     const dynamicModule: DynamicModule = {
       module: OpenSearchModule,
+      global: true,
       providers: [
         optionsProvider,
         clientProvider,
@@ -39,6 +38,7 @@ export class OpenSearchModule implements OnModuleDestroy {
 
     const dynamicModule: DynamicModule = {
       module: OpenSearchModule,
+      global: true,
       imports: asyncOptions.imports,
       providers: [
         optionsProvider,
